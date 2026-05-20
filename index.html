@@ -1,0 +1,2492 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>🌌 Relativity Playground - Interactive Special Relativity Visualizations</title>
+  <meta name="description" content="Explore Einstein's theory of special relativity in real-time. Interact with length contraction, time dilation, and visual shifts as you approach the speed of light.">
+  <style>
+/* --- RELATIVITY PLAYGROUND STYLES ---
+   Author: Suyong Choi (Korea University) */
+
+@import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@400;600;800;900&family=Outfit:wght@300;400;500;600;700&display=swap');
+
+/* --- DESIGN SYSTEM TOKENS --- */
+:root {
+  /* Colors */
+  --bg-deep: #06070d;
+  --bg-panel: rgba(12, 15, 28, 0.6);
+  --bg-panel-hover: rgba(20, 25, 45, 0.7);
+  --border-color: rgba(255, 255, 255, 0.07);
+  --border-color-glow: rgba(56, 189, 248, 0.4);
+  
+  --color-primary: #38bdf8;       /* Electric Cyan */
+  --color-primary-rgb: 56, 189, 248;
+  --color-secondary: #c084fc;     /* Atomic Purple */
+  --color-secondary-rgb: 192, 132, 252;
+  --color-accent: #f43f5e;        /* Flare Rose */
+  --color-success: #34d399;       /* Vector Green */
+  
+  --text-main: #f1f5f9;
+  --text-muted: #94a3b8;
+  --text-dark: #0f172a;
+  
+  /* Layout & Blur */
+  --glass-blur: blur(14px);
+  --glass-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.37);
+  --border-radius-sm: 8px;
+  --border-radius-md: 16px;
+  --border-radius-lg: 24px;
+}
+
+/* --- RESET & BASICS --- */
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  font-family: 'Outfit', sans-serif;
+  background-color: var(--bg-deep);
+  background-image: 
+    radial-gradient(circle at 10% 20%, rgba(56, 189, 248, 0.05) 0%, transparent 40%),
+    radial-gradient(circle at 90% 80%, rgba(192, 132, 252, 0.05) 0%, transparent 40%);
+  color: var(--text-main);
+  min-height: 100vh;
+  overflow-x: hidden;
+  line-height: 1.6;
+}
+
+/* Custom Scrollbar */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+::-webkit-scrollbar-track {
+  background: var(--bg-deep);
+}
+::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.1);
+  border-radius: var(--border-radius-sm);
+}
+::-webkit-scrollbar-thumb:hover {
+  background: var(--color-primary);
+}
+
+/* --- HEADER & BRANDING --- */
+header {
+  backdrop-filter: var(--glass-blur);
+  -webkit-backdrop-filter: var(--glass-blur);
+  background-color: rgba(6, 7, 13, 0.7);
+  border-bottom: 1px solid var(--border-color);
+  padding: 1.25rem 2rem;
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.brand-icon {
+  font-size: 1.75rem;
+  animation: pulse 3s infinite ease-in-out;
+}
+
+.brand h1 {
+  font-family: 'Orbitron', sans-serif;
+  font-weight: 800;
+  font-size: 1.5rem;
+  letter-spacing: 2px;
+  background: linear-gradient(135deg, var(--color-primary) 0%, var(--color-secondary) 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  text-shadow: 0 0 30px rgba(56, 189, 248, 0.2);
+}
+
+.brand span {
+  font-family: 'Outfit', sans-serif;
+  font-weight: 300;
+  font-size: 0.75rem;
+  letter-spacing: 3px;
+  color: var(--text-muted);
+  text-transform: uppercase;
+  border: 1px solid var(--border-color);
+  padding: 2px 8px;
+  border-radius: 4px;
+}
+
+/* --- NAV TABS --- */
+.nav-tabs {
+  display: flex;
+  gap: 0.5rem;
+  background: rgba(255, 255, 255, 0.03);
+  padding: 4px;
+  border-radius: var(--border-radius-sm);
+  border: 1px solid var(--border-color);
+}
+
+.tab-btn {
+  background: transparent;
+  border: none;
+  color: var(--text-muted);
+  font-family: 'Orbitron', sans-serif;
+  font-weight: 600;
+  font-size: 0.85rem;
+  letter-spacing: 1px;
+  padding: 0.5rem 1.25rem;
+  border-radius: 6px;
+  cursor: pointer;
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.tab-btn:hover {
+  color: var(--text-main);
+  background: rgba(255, 255, 255, 0.05);
+}
+
+.tab-btn.active {
+  color: var(--color-primary);
+  background: rgba(56, 189, 248, 0.12);
+  text-shadow: 0 0 10px rgba(56, 189, 248, 0.4);
+}
+
+/* --- MAIN CONTAINER --- */
+main {
+  max-width: 1440px;
+  margin: 2rem auto;
+  padding: 0 2rem 4rem 2rem;
+}
+
+.tab-content {
+  display: none;
+  animation: fadeIn 0.4s ease-out forwards;
+}
+
+.tab-content.active {
+  display: grid;
+  grid-template-columns: 1fr 380px;
+  gap: 2rem;
+}
+
+@media (max-width: 1100px) {
+  .tab-content.active {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* --- GLASS CONTAINER PANEL --- */
+.glass-panel {
+  backdrop-filter: var(--glass-blur);
+  -webkit-backdrop-filter: var(--glass-blur);
+  background: var(--bg-panel);
+  border: 1px solid var(--border-color);
+  border-radius: var(--border-radius-md);
+  box-shadow: var(--glass-shadow);
+  overflow: hidden;
+  transition: border-color 0.3s ease;
+}
+
+.glass-panel:hover {
+  border-color: rgba(255, 255, 255, 0.12);
+}
+
+.panel-header {
+  padding: 1.25rem 1.5rem;
+  border-bottom: 1px solid var(--border-color);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.panel-header h2 {
+  font-family: 'Orbitron', sans-serif;
+  font-size: 1.15rem;
+  font-weight: 700;
+  letter-spacing: 1px;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  color: var(--text-main);
+}
+
+.panel-header h2::before {
+  content: '';
+  display: inline-block;
+  width: 6px;
+  height: 16px;
+  background: var(--color-primary);
+  border-radius: 2px;
+  box-shadow: 0 0 8px var(--color-primary);
+}
+
+.panel-body {
+  padding: 1.5rem;
+}
+
+/* --- SIMULATOR VIEWPORT --- */
+.viewport-container {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  min-height: 480px;
+  background: #000;
+  border-radius: var(--border-radius-md);
+  overflow: hidden;
+  box-shadow: inset 0 0 50px rgba(0,0,0,0.9);
+}
+
+canvas.simulator-canvas {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+/* Floating overlay on canvas */
+.hud-overlay {
+  position: absolute;
+  top: 1rem;
+  left: 1rem;
+  right: 1rem;
+  pointer-events: none;
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  font-family: 'Orbitron', sans-serif;
+}
+
+.hud-group {
+  background: rgba(6, 7, 13, 0.85);
+  border: 1px solid var(--border-color);
+  padding: 0.5rem 1rem;
+  border-radius: var(--border-radius-sm);
+  backdrop-filter: blur(8px);
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.hud-label {
+  font-size: 0.65rem;
+  color: var(--text-muted);
+  text-transform: uppercase;
+  letter-spacing: 1px;
+}
+
+.hud-value {
+  font-size: 1.1rem;
+  font-weight: 800;
+  color: var(--color-primary);
+  text-shadow: 0 0 10px rgba(56, 189, 248, 0.5);
+}
+
+.hud-value.accent {
+  color: var(--color-secondary);
+  text-shadow: 0 0 10px rgba(192, 132, 252, 0.5);
+}
+
+/* --- SIDEBAR PANEL CONTROLS --- */
+.sidebar-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+}
+
+.control-group {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.control-label {
+  font-family: 'Orbitron', sans-serif;
+  font-size: 0.75rem;
+  font-weight: 700;
+  color: var(--text-muted);
+  text-transform: uppercase;
+  letter-spacing: 1.5px;
+  display: flex;
+  justify-content: space-between;
+}
+
+.control-val {
+  color: var(--color-primary);
+  font-weight: 700;
+}
+
+/* Custom Styled Range Input */
+input[type="range"] {
+  -webkit-appearance: none;
+  width: 100%;
+  height: 6px;
+  background: rgba(255, 255, 255, 0.1);
+  border-radius: var(--border-radius-sm);
+  outline: none;
+  cursor: pointer;
+}
+
+input[type="range"]::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: var(--color-primary);
+  box-shadow: 0 0 10px var(--color-primary);
+  border: 2px solid var(--text-main);
+  transition: transform 0.1s ease;
+}
+
+input[type="range"]::-webkit-slider-thumb:hover {
+  transform: scale(1.2);
+}
+
+/* Warp Active Glow style for velocity */
+.warp-slider-container {
+  position: relative;
+}
+
+/* Toggle controls */
+.checkbox-container {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: rgba(255, 255, 255, 0.02);
+  border: 1px solid var(--border-color);
+  padding: 0.75rem 1rem;
+  border-radius: var(--border-radius-sm);
+  cursor: pointer;
+  user-select: none;
+  transition: all 0.2s ease;
+}
+
+.checkbox-container:hover {
+  background: rgba(255, 255, 255, 0.05);
+  border-color: rgba(255, 255, 255, 0.15);
+}
+
+.checkbox-info {
+  display: flex;
+  flex-direction: column;
+}
+
+.checkbox-title {
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--text-main);
+}
+
+.checkbox-desc {
+  font-size: 0.7rem;
+  color: var(--text-muted);
+}
+
+/* Toggle Switch Style */
+.switch {
+  position: relative;
+  display: inline-block;
+  width: 38px;
+  height: 20px;
+}
+
+.switch input {
+  opacity: 0;
+  width: 0;
+  height: 0;
+}
+
+.slider-switch {
+  position: absolute;
+  cursor: pointer;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background-color: rgba(255, 255, 255, 0.15);
+  transition: .3s;
+  border-radius: 34px;
+}
+
+.slider-switch:before {
+  position: absolute;
+  content: "";
+  height: 14px;
+  width: 14px;
+  left: 3px;
+  bottom: 3px;
+  background-color: white;
+  transition: .3s;
+  border-radius: 50%;
+}
+
+input:checked + .slider-switch {
+  background-color: var(--color-primary);
+  box-shadow: 0 0 10px rgba(56, 189, 248, 0.5);
+}
+
+input:checked + .slider-switch:before {
+  transform: translateX(18px);
+}
+
+/* --- EXPLANATION & ACCORDIONS --- */
+.info-box {
+  margin-top: 1.5rem;
+  padding: 1.25rem;
+  background: rgba(56, 189, 248, 0.05);
+  border-left: 3px solid var(--color-primary);
+  border-radius: 0 var(--border-radius-sm) var(--border-radius-sm) 0;
+}
+
+.info-box.secondary {
+  background: rgba(192, 132, 252, 0.05);
+  border-left-color: var(--color-secondary);
+}
+
+.info-title {
+  font-family: 'Orbitron', sans-serif;
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: var(--text-main);
+  margin-bottom: 0.5rem;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+}
+
+.info-desc {
+  font-size: 0.85rem;
+  color: var(--text-muted);
+}
+
+.math-formula {
+  background: rgba(0, 0, 0, 0.3);
+  padding: 0.5rem;
+  border-radius: 4px;
+  text-align: center;
+  font-family: 'Courier New', Courier, monospace;
+  color: var(--color-primary);
+  margin-top: 0.5rem;
+  font-size: 0.9rem;
+}
+
+/* --- DIALOGS / DRAGGABLE INFO --- */
+.instruction-tip {
+  font-size: 0.75rem;
+  color: var(--text-muted);
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin-top: 0.5rem;
+}
+
+.instruction-tip::before {
+  content: 'ℹ';
+  color: var(--color-primary);
+  font-weight: bold;
+}
+
+/* --- SIDE-BY-SIDE GRID LABS --- */
+.clock-lab-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1.5rem;
+}
+
+@media (max-width: 768px) {
+  .clock-lab-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.clock-canvas-wrapper {
+  background: #020306;
+  border: 1px solid var(--border-color);
+  border-radius: var(--border-radius-sm);
+  padding: 1rem;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1rem;
+}
+
+.clock-label-title {
+  font-family: 'Orbitron', sans-serif;
+  font-size: 0.85rem;
+  font-weight: 700;
+  letter-spacing: 1.5px;
+  color: var(--text-main);
+}
+
+.clock-label-title.moving {
+  color: var(--color-secondary);
+}
+
+.stats-readout {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1rem;
+  width: 100%;
+}
+
+.stat-card {
+  background: rgba(255,255,255,0.02);
+  border: 1px solid var(--border-color);
+  padding: 0.75rem;
+  border-radius: var(--border-radius-sm);
+  text-align: center;
+}
+
+.stat-num {
+  font-family: 'Orbitron', sans-serif;
+  font-size: 1.25rem;
+  font-weight: 800;
+  color: var(--color-primary);
+}
+
+.stat-lbl {
+  font-size: 0.65rem;
+  color: var(--text-muted);
+  text-transform: uppercase;
+  letter-spacing: 1px;
+}
+
+/* --- KEYFRAME ANIMATIONS --- */
+@keyframes pulse {
+  0%, 100% {
+    transform: scale(1);
+    opacity: 0.9;
+  }
+  50% {
+    transform: scale(1.08);
+    opacity: 1;
+    filter: drop-shadow(0 0 10px rgba(56, 189, 248, 0.4));
+  }
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* Footer Section */
+footer {
+  text-align: center;
+  padding: 2rem 0;
+  border-top: 1px solid var(--border-color);
+  color: var(--text-muted);
+  font-size: 0.8rem;
+  background: rgba(6, 7, 13, 0.5);
+  margin-top: auto;
+}
+
+footer a {
+  color: var(--color-primary);
+  text-decoration: none;
+}
+
+footer a:hover {
+  text-decoration: underline;
+}
+
+</style>
+</head>
+<body>
+
+  <!-- HEADER -->
+  <header>
+    <div class="brand">
+      <div class="brand-icon">🌌</div>
+      <div>
+        <h1>RELATIVITY PLAYGROUND</h1>
+        <span>Special Relativity Lab</span>
+      </div>
+    </div>
+    <nav class="nav-tabs" role="tablist">
+      <button class="tab-btn active" data-tab="warp-drive" role="tab" aria-selected="true" id="tab-warp-drive">🚀 Warp Drive</button>
+      <button class="tab-btn" data-tab="minkowski-lab" role="tab" aria-selected="false" id="tab-minkowski-lab">📈 Minkowski Lab</button>
+      <button class="tab-btn" data-tab="light-clock" role="tab" aria-selected="false" id="tab-light-clock">⏰ Light Clock</button>
+    </nav>
+  </header>
+
+  <!-- MAIN VIEWPORT -->
+  <main>
+    
+    <!-- 🚀 WARP DRIVE SIMULATOR TAB -->
+    <section id="warp-drive" class="tab-content active" role="tabpanel" aria-labelledby="tab-warp-drive">
+      <div class="glass-panel">
+        <div class="panel-header">
+          <h2>Warp Simulator</h2>
+          <span class="instruction-tip">Drag slider to accelerate. Orbit by dragging canvas.</span>
+        </div>
+        <div class="viewport-container">
+          <canvas id="warpCanvas" class="simulator-canvas"></canvas>
+          
+          <!-- HUD Elements -->
+          <div class="hud-overlay">
+            <div class="hud-group">
+              <span class="hud-label">Velocity (β)</span>
+              <span id="hud-beta" class="hud-value">0.00c</span>
+            </div>
+            <div class="hud-group">
+              <span class="hud-label">Lorentz Factor (γ)</span>
+              <span id="hud-gamma" class="hud-value accent">1.000</span>
+            </div>
+            <div class="hud-group">
+              <span class="hud-label">Doppler (Ahead / Behind)</span>
+              <span id="hud-doppler" class="hud-value">1.00 / 1.00</span>
+            </div>
+          </div>
+        </div>
+        
+        <div class="panel-body">
+          <div class="clock-lab-grid" style="grid-template-columns: 1fr 1fr;">
+            <div class="info-box">
+              <h3 class="info-title" id="warp-info-title-1">What you're observing:</h3>
+              <p class="info-desc" id="warp-info-desc-1">
+                As you approach the speed of light ($v \to c$), the visual world warps dramatically. Light aberration clusters all stars into a blinding "searchlight" straight ahead. Meanwhile, the Relativistic Doppler Effect shifts the wavelengths of incoming light, changing their colors and eventually shifting them completely out of the visible spectrum.
+              </p>
+            </div>
+            <div class="info-box secondary">
+              <h3 class="info-title" id="warp-info-title-2">The Terrell Rotation Paradox</h3>
+              <p class="info-desc" id="warp-info-desc-2">
+                When you photograph a moving object near $c$, you don't see it flattened. Instead, because light from the rear takes longer to reach your camera, the object appears **rotated** (Terrell-Penrose Rotation). In our flight simulator, stars at the sides appear pushed in front of you.
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Controls Sidebar -->
+      <div class="sidebar-panel">
+        <div class="glass-panel">
+          <div class="panel-header">
+            <h2>Controls</h2>
+          </div>
+          <div class="panel-body" style="display: flex; flex-direction: column; gap: 1.5rem;">
+            
+            <div class="control-group">
+              <label class="control-label" for="warp-env-select">Visual Environment</label>
+              <select id="warp-env-select" style="background: rgba(6, 7, 13, 0.85); border: 1px solid var(--border-color); color: var(--text-main); font-family: 'Orbitron', sans-serif; font-size: 0.82rem; padding: 0.6rem; border-radius: var(--border-radius-sm); outline: none; cursor: pointer; width: 100%;">
+                <option value="starfield">✨ Deep Space Starfield</option>
+                <option value="street">🏙️ Relativistic Street Simulator</option>
+              </select>
+            </div>
+
+            <div class="control-group">
+              <label class="control-label" for="velocity-slider">
+                Velocity (v / c)
+                <span id="velocity-val" class="control-val">0.00</span>
+              </label>
+              <div class="warp-slider-container">
+                <input type="range" id="velocity-slider" min="0" max="0.999" step="0.001" value="0">
+              </div>
+            </div>
+
+            <div class="control-group">
+              <span class="control-label">Relativistic Toggles</span>
+              
+              <label class="checkbox-container" for="toggle-aberration">
+                <div class="checkbox-info">
+                  <span class="checkbox-title">Relativistic Aberration</span>
+                  <span class="checkbox-desc">Light rays bend forward</span>
+                </div>
+                <div class="switch">
+                  <input type="checkbox" id="toggle-aberration" checked>
+                  <span class="slider-switch"></span>
+                </div>
+              </label>
+
+              <label class="checkbox-container" for="toggle-doppler">
+                <div class="checkbox-info">
+                  <span class="checkbox-title">Doppler Color Shift</span>
+                  <span class="checkbox-desc">Blueshift ahead, Redshift behind</span>
+                </div>
+                <div class="switch">
+                  <input type="checkbox" id="toggle-doppler" checked>
+                  <span class="slider-switch"></span>
+                </div>
+              </label>
+
+              <label class="checkbox-container" for="toggle-beaming">
+                <div class="checkbox-info">
+                  <span class="checkbox-title">Relativistic Beaming</span>
+                  <span class="checkbox-desc">Forward light intensifies</span>
+                </div>
+                <div class="switch">
+                  <input type="checkbox" id="toggle-beaming" checked>
+                  <span class="slider-switch"></span>
+                </div>
+              </label>
+
+              <label class="checkbox-container" for="toggle-spectral">
+                <div class="checkbox-info">
+                  <span class="checkbox-title">UV / IR Spectral Vision</span>
+                  <span class="checkbox-desc">Maps invisible spectra to visible</span>
+                </div>
+                <div class="switch">
+                  <input type="checkbox" id="toggle-spectral">
+                  <span class="slider-switch"></span>
+                </div>
+              </label>
+            </div>
+
+            <div class="control-group" id="star-density-group">
+              <label class="control-label" for="star-count-slider">
+                Star Density
+                <span id="star-count-val" class="control-val">1000</span>
+              </label>
+              <input type="range" id="star-count-slider" min="200" max="3000" step="100" value="1000">
+            </div>
+
+            <div style="display: flex; gap: 0.5rem; margin-top: 1rem;">
+              <button id="warp-play-btn" class="tab-btn active" style="flex: 1; border: 1px solid var(--color-primary); padding: 0.75rem; border-radius: var(--border-radius-sm); font-family: 'Orbitron', sans-serif; cursor: pointer; transition: all 0.2s ease;">
+                ⏸ Pause Flight
+              </button>
+            </div>
+
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 📈 MINKOWSKI LAB TAB -->
+    <section id="minkowski-lab" class="tab-content" role="tabpanel" aria-labelledby="tab-minkowski-lab">
+      <div class="glass-panel">
+        <div class="panel-header">
+          <h2>Spacetime Diagram</h2>
+          <span class="instruction-tip">Drag velocity slider to skew spacetime coordinate grid.</span>
+        </div>
+        <div class="viewport-container" style="background-color: #0b0c13;">
+          <canvas id="minkowskiCanvas" class="simulator-canvas"></canvas>
+          
+          <div class="hud-overlay">
+            <div class="hud-group">
+              <span class="hud-label">Event Selected</span>
+              <span id="minkowski-hud-event" class="hud-value">Event A</span>
+            </div>
+            <div class="hud-group">
+              <span class="hud-label">Rest (x, t)</span>
+              <span id="minkowski-hud-rest" class="hud-value accent">x: 2.00, t: 2.00</span>
+            </div>
+            <div class="hud-group">
+              <span class="hud-label">Moving (x', t')</span>
+              <span id="minkowski-hud-moving" class="hud-value">x': 2.00, t': 2.00</span>
+            </div>
+          </div>
+        </div>
+        
+        <div class="panel-body">
+          <div class="clock-lab-grid">
+            <div class="info-box">
+              <h3 class="info-title">The Minkowski Minkowski Diagram</h3>
+              <p class="info-desc">
+                In this graph, space is plotted on the horizontal axis ($x$), and time is plotted on the vertical axis ($ct$). The yellow dotted diagonal lines represent the **Light Cones** (the path light takes, $x = \pm ct$). No object's worldline can tilt more than $45^\circ$ from vertical.
+              </p>
+            </div>
+            <div class="info-box secondary">
+              <h3 class="info-title">Relativity of Simultaneity</h3>
+              <p class="info-desc">
+                Dragging the velocity slider tilts the **Lines of Simultaneity** (lines parallel to the $x'$ axis). Note how the two events A and B happen at the same time in the rest frame ($t_A = t_B$) but happen at different times in the moving frame ($t'_A \neq t'_B$)!
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Minkowski Controls Sidebar -->
+      <div class="sidebar-panel">
+        <div class="glass-panel">
+          <div class="panel-header">
+            <h2>Parameters</h2>
+          </div>
+          <div class="panel-body" style="display: flex; flex-direction: column; gap: 1.5rem;">
+            
+            <div class="control-group">
+              <label class="control-label" for="minkowski-velocity-slider">
+                Relative Velocity (β)
+                <span id="minkowski-velocity-val" class="control-val">0.00c</span>
+              </label>
+              <input type="range" id="minkowski-velocity-slider" min="-0.85" max="0.85" step="0.01" value="0">
+            </div>
+
+            <div class="info-box" style="margin: 0;">
+              <h4 class="info-title" style="font-size:0.75rem;">Coordinate Formulas</h4>
+              <p class="info-desc" style="font-size:0.75rem;">
+                Lorentz transformations shift rest coordinates $(x, t)$ into moving coordinates $(x', t')$:
+              </p>
+              <div class="math-formula" style="font-size:0.75rem;">
+                x' = γ(x - βct)<br>
+                ct' = γ(ct - βx)
+              </div>
+            </div>
+
+            <button id="reset-events-btn" class="tab-btn active" style="width: 100%; border: 1px solid var(--color-primary); padding: 0.75rem; border-radius: var(--border-radius-sm); margin-top: 1rem;">
+              🔄 Reset Event Positions
+            </button>
+
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ⏰ LIGHT CLOCK TAB -->
+    <section id="light-clock" class="tab-content" role="tabpanel" aria-labelledby="tab-light-clock">
+      <div class="glass-panel">
+        <div class="panel-header">
+          <h2>Time Dilation Lab</h2>
+          <span class="instruction-tip">Observe the light clocks in two reference frames simultaneously.</span>
+        </div>
+        <div class="panel-body">
+          <div class="clock-lab-grid">
+            
+            <!-- Stationary Clock Frame -->
+            <div class="clock-canvas-wrapper">
+              <h3 class="clock-label-title">Observer Frame (Stationary Clock)</h3>
+              <div class="viewport-container" style="min-height: 300px; aspect-ratio: 4 / 3;">
+                <canvas id="clockStationaryCanvas" class="simulator-canvas"></canvas>
+              </div>
+              <div class="stats-readout">
+                <div class="stat-card">
+                  <span id="clock-stat-time-rest" class="stat-num">0.00</span>
+                  <span class="stat-lbl">Time Elapsed (s)</span>
+                </div>
+                <div class="stat-card">
+                  <span class="stat-num" style="color: var(--color-primary);">1.00c</span>
+                  <span class="stat-lbl">Photon Speed</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Moving Clock Frame -->
+            <div class="clock-canvas-wrapper">
+              <h3 class="clock-label-title moving">Moving Frame (Velocity v)</h3>
+              <div class="viewport-container" style="min-height: 300px; aspect-ratio: 4 / 3;">
+                <canvas id="clockMovingCanvas" class="simulator-canvas"></canvas>
+              </div>
+              <div class="stats-readout">
+                <div class="stat-card">
+                  <span id="clock-stat-time-moving" class="stat-num" style="color: var(--color-secondary);">0.00</span>
+                  <span class="stat-lbl">Time Elapsed (s)</span>
+                </div>
+                <div class="stat-card">
+                  <span id="clock-stat-dilation" class="stat-num" style="color: var(--color-accent);">1.00x</span>
+                  <span class="stat-lbl">Time Slower By</span>
+                </div>
+              </div>
+            </div>
+
+          </div>
+
+          <!-- Bottom detailed explainer -->
+          <div class="info-box" style="margin-top: 2rem;">
+            <h3 class="info-title">The Geometry of Time Dilation</h3>
+            <p class="info-desc">
+              A light clock bounces a photon vertically between mirrors separated by distance $L$. 
+              <br><br>
+              1. **Stationary Frame:** The photon travels straight up and down. One tick takes $t_0 = 2L/c$.
+              <br>
+              2. **Moving Frame:** To a stationary observer, the clock moves horizontally with velocity $v$ while the photon bounces. The path of the photon is a **diagonal zigzag**. 
+              Since the speed of light $c$ is constant for all observers (Einstein's 2nd Postulate), and the diagonal path is longer than the vertical path, the photon must take **longer** to complete one bounce!
+              <br><br>
+              By applying the Pythagorean theorem to this triangle:
+            </p>
+            <div class="math-formula">
+              (c·t/2)² = (v·t/2)² + L²  ==>  t = t₀ / √(1 - v²/c²) = γ · t₀
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Light Clock Controls Sidebar -->
+      <div class="sidebar-panel">
+        <div class="glass-panel">
+          <div class="panel-header">
+            <h2>Speed Controller</h2>
+          </div>
+          <div class="panel-body" style="display: flex; flex-direction: column; gap: 1.5rem;">
+            
+            <div class="control-group">
+              <label class="control-label" for="clock-velocity-slider">
+                Clock Speed (v / c)
+                <span id="clock-velocity-val" class="control-val">0.00</span>
+              </label>
+              <input type="range" id="clock-velocity-slider" min="0" max="0.99" step="0.01" value="0">
+            </div>
+
+            <div class="control-group">
+              <span class="control-label">Calculations</span>
+              <div class="stat-card" style="text-align: left; padding: 1rem;">
+                <div class="stat-lbl" style="margin-bottom: 2px;">Lorentz Factor (γ)</div>
+                <div id="clock-gamma-calc" class="stat-num" style="font-size: 1.5rem; text-align: left; color: var(--color-secondary);">1.0000</div>
+              </div>
+            </div>
+
+            <div style="display: flex; gap: 0.5rem; margin-top: 1rem;">
+              <button id="clock-play-btn" class="tab-btn active" style="flex: 1; border: 1px solid var(--color-primary); padding: 0.75rem; border-radius: var(--border-radius-sm);">
+                ⏸ Pause Clock
+              </button>
+              <button id="clock-reset-btn" class="tab-btn" style="flex: 1; border: 1px solid var(--border-color); padding: 0.75rem; border-radius: var(--border-radius-sm);">
+                🔄 Reset
+              </button>
+            </div>
+
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- FOOTER -->
+  <footer>
+    <p>Physics engines modeled with exact relativistic mathematics. Designed using premium HSL glassmorphism styling.</p>
+    <p style="font-size: 0.75rem; color: var(--text-muted); margin-top: 0.5rem;">
+      Created by <strong>Suyong Choi (Korea University)</strong> &bull; Powered by 🌌 Antigravity AI Engine &copy; 2026.
+    </p>
+  </footer>
+
+  <script>
+// --- RELATIVITY PLAYGROUND: CORE SIMULATION ENGINE ---
+// Author: Suyong Choi (Korea University)
+
+// --- 1. SPECTRAL WAVELENGTH MAPPING HELPER ---
+/**
+ * Maps a light wavelength (in nanometers) to an RGBA color string.
+ * Visually models redshift/blueshift including UV and IR margins.
+ * @param {number} wavelength - Wavelength in nm
+ * @param {boolean} uvIrSpectralMode - If true, compresses UV and IR to make them visible
+ * @param {number} alpha - Opacity (0.0 to 1.0)
+ */
+function wavelengthToRGBA(wavelength, uvIrSpectralMode = false, alpha = 1.0) {
+  let wl = wavelength;
+
+  // In UV/IR spectral vision mode, map [150nm, 1100nm] into [380nm, 780nm]
+  if (uvIrSpectralMode) {
+    if (wl < 380) {
+      // Map UV [150, 380] to violet-blue [380, 470]
+      wl = 380 + (wl - 150) * (470 - 380) / (380 - 150);
+    } else if (wl > 780) {
+      // Map IR [780, 1100] to orange-red [620, 780]
+      wl = 620 + (1100 - wl) * (780 - 620) / (1100 - 780);
+    }
+  }
+
+  let r = 0, g = 0, b = 0;
+  
+  if (wl >= 380 && wl < 440) {
+    r = -(wl - 440) / (440 - 380);
+    g = 0.0;
+    b = 1.0;
+  } else if (wl >= 440 && wl < 490) {
+    r = 0.0;
+    g = (wl - 440) / (490 - 440);
+    b = 1.0;
+  } else if (wl >= 490 && wl < 510) {
+    r = 0.0;
+    g = 1.0;
+    b = -(wl - 510) / (510 - 490);
+  } else if (wl >= 510 && wl < 580) {
+    r = (wl - 510) / (580 - 510);
+    g = 1.0;
+    b = 0.0;
+  } else if (wl >= 580 && wl < 645) {
+    r = 1.0;
+    g = -(wl - 645) / (645 - 580);
+    b = 0.0;
+  } else if (wl >= 645 && wl <= 780) {
+    r = 1.0;
+    g = 0.0;
+    b = 0.0;
+  }
+
+  // Fade intensity at the limits of human visibility
+  let factor = 0.0;
+  if (wl >= 380 && wl < 420) {
+    factor = 0.2 + 0.8 * (wl - 380) / (420 - 380);
+  } else if (wl >= 420 && wl < 700) {
+    factor = 1.0;
+  } else if (wl >= 700 && wl <= 780) {
+    factor = 0.2 + 0.8 * (780 - wl) / (780 - 700);
+  }
+
+  r = Math.round(r * 255 * factor);
+  g = Math.round(g * 255 * factor);
+  b = Math.round(b * 255 * factor);
+
+  const clampedAlpha = Math.max(0.0, Math.min(1.0, alpha));
+  return `rgba(${r}, ${g}, ${b}, ${clampedAlpha})`;
+}
+
+// --- 2. 🚀 WARP DRIVE SIMULATOR (3D STARFIELD) ---
+class StarfieldSimulator {
+  constructor(canvasId) {
+    this.canvas = document.getElementById(canvasId);
+    this.ctx = this.canvas.getContext('2d');
+    
+    this.stars = [];
+    this.numStars = 1000;
+    this.beta = 0.0; // v/c
+    this.gamma = 1.0; // Lorentz factor
+    
+    // Environment selector
+    this.environment = 'starfield'; // 'starfield' or 'street'
+    this.buildings = [];
+    this.roadZ = 0.0;
+
+    // Camera state
+    this.yaw = 0.0;
+    this.pitch = 0.0;
+    
+    // Toggles
+    this.aberrationActive = true;
+    this.dopplerActive = true;
+    this.beamingActive = true;
+    this.spectralActive = false;
+    this.isPlaying = true;
+
+    // Mouse drag interaction
+    this.isDragging = false;
+    this.prevMouseX = 0;
+    this.prevMouseY = 0;
+
+    this.initStars();
+    this.initStreet();
+    this.setupListeners();
+    this.resize();
+  }
+
+  initStars() {
+    this.stars = [];
+    for (let i = 0; i < this.numStars; i++) {
+      this.stars.push({
+        x: (Math.random() - 0.5) * 1000,
+        y: (Math.random() - 0.5) * 1000,
+        z: (Math.random() - 0.5) * 1600,
+        baseWavelength: 450 + Math.random() * 230,
+        size: 1 + Math.random() * 2,
+        brightness: 0.6 + Math.random() * 0.4
+      });
+    }
+  }
+
+  initStreet() {
+    this.buildings = [];
+    const numBuildings = 14;
+    const spacing = 110;
+    for (let i = 0; i < numBuildings; i++) {
+      let zVal = -200 + i * spacing;
+      
+      // Left side building
+      this.buildings.push({
+        x: -75,
+        y: -35,
+        z: zVal,
+        w: 35,
+        h: 60 + Math.random() * 55,
+        d: 70,
+        side: 'left',
+        baseWavelength: 520 + Math.random() * 160
+      });
+
+      // Right side building (staggered slightly for dynamic depth)
+      this.buildings.push({
+        x: 75,
+        y: -35,
+        z: zVal + spacing / 2,
+        w: 35,
+        h: 60 + Math.random() * 55,
+        d: 70,
+        side: 'right',
+        baseWavelength: 520 + Math.random() * 160
+      });
+    }
+  }
+
+  setStarCount(count) {
+    this.numStars = count;
+    this.initStars();
+  }
+
+  setupListeners() {
+    window.addEventListener('resize', () => this.resize());
+
+    this.canvas.addEventListener('mousedown', (e) => {
+      this.isDragging = true;
+      this.prevMouseX = e.clientX;
+      this.prevMouseY = e.clientY;
+    });
+
+    window.addEventListener('mousemove', (e) => {
+      if (!this.isDragging) return;
+      const dx = e.clientX - this.prevMouseX;
+      const dy = e.clientY - this.prevMouseY;
+      
+      this.yaw += dx * 0.005;
+      this.pitch = Math.max(-Math.PI/2.1, Math.min(Math.PI/2.1, this.pitch + dy * 0.005));
+      
+      this.prevMouseX = e.clientX;
+      this.prevMouseY = e.clientY;
+    });
+
+    window.addEventListener('mouseup', () => {
+      this.isDragging = false;
+    });
+
+    // Touch events
+    this.canvas.addEventListener('touchstart', (e) => {
+      if (e.touches.length === 1) {
+        this.isDragging = true;
+        this.prevMouseX = e.touches[0].clientX;
+        this.prevMouseY = e.touches[0].clientY;
+      }
+    });
+
+    this.canvas.addEventListener('touchmove', (e) => {
+      if (!this.isDragging || e.touches.length !== 1) return;
+      const dx = e.touches[0].clientX - this.prevMouseX;
+      const dy = e.touches[0].clientY - this.prevMouseY;
+      
+      this.yaw += dx * 0.005;
+      this.pitch = Math.max(-Math.PI/2.1, Math.min(Math.PI/2.1, this.pitch + dy * 0.005));
+      
+      this.prevMouseX = e.touches[0].clientX;
+      this.prevMouseY = e.touches[0].clientY;
+    });
+
+    this.canvas.addEventListener('touchend', () => {
+      this.isDragging = false;
+    });
+  }
+
+  resize() {
+    const rect = this.canvas.parentElement.getBoundingClientRect();
+    this.canvas.width = rect.width;
+    this.canvas.height = rect.height;
+  }
+
+  projectPoint(x, y, z) {
+    const cosY = Math.cos(-this.yaw);
+    const sinY = Math.sin(-this.yaw);
+    const cosP = Math.cos(-this.pitch);
+    const sinP = Math.sin(-this.pitch);
+    
+    const fov = 350; // standard lens
+    const cx = this.canvas.width / 2;
+    const cy = this.canvas.height / 2;
+
+    // 1. Camera Rotation
+    let x1 = x * cosY - z * sinY;
+    let z1 = x * sinY + z * cosY;
+    let y1 = y;
+
+    let xCam = x1;
+    let yCam = y1 * cosP - z1 * sinP;
+    let zCam = y1 * sinP + z1 * cosP;
+
+    // 2. Physics: Relativistic Aberration
+    let R = Math.sqrt(xCam * xCam + yCam * yCam + zCam * zCam);
+    if (R < 0.1) return null;
+
+    let cosTheta = zCam / R;
+    let phi = Math.atan2(yCam, xCam);
+
+    let cosThetaPrime = cosTheta;
+    let sinThetaPrime = Math.sqrt(Math.max(0, 1 - cosTheta * cosTheta));
+
+    if (this.aberrationActive && this.beta > 0.0) {
+      cosThetaPrime = (cosTheta + this.beta) / (1 + this.beta * cosTheta);
+      sinThetaPrime = Math.sqrt(Math.max(0, 1 - cosThetaPrime * cosThetaPrime));
+    }
+
+    let zAber = R * cosThetaPrime;
+    let xAber = R * sinThetaPrime * Math.cos(phi);
+    let yAber = R * sinThetaPrime * Math.sin(phi);
+
+    if (zAber <= 1.0) return null; // clipped behind screen
+
+    // 3. Perspective Projection
+    const screenX = (xAber * fov) / zAber + cx;
+    const screenY = cy - (yAber * fov) / zAber; // flip Y for graphics space
+
+    return {
+      x: screenX,
+      y: screenY,
+      zCam: zAber,
+      cosTheta: cosTheta
+    };
+  }
+
+  update(dt, velocity) {
+    if (!this.isPlaying) return;
+    this.beta = velocity;
+    this.gamma = 1.0 / Math.sqrt(1.0 - this.beta * this.beta);
+
+    const speed = 100 + this.beta * 400; // base speed + warp multiplier
+    
+    if (this.environment === 'starfield') {
+      for (let i = 0; i < this.numStars; i++) {
+        const star = this.stars[i];
+        star.z -= speed * dt;
+        
+        if (star.z < -800) {
+          star.z = 800;
+          star.x = (Math.random() - 0.5) * 1000;
+          star.y = (Math.random() - 0.5) * 1000;
+        }
+      }
+    } else {
+      // 1. Move Buildings
+      for (let i = 0; i < this.buildings.length; i++) {
+        const b = this.buildings[i];
+        b.z -= speed * dt;
+        
+        // Recycle building when fully behind
+        if (b.z < -200) {
+          b.z = 1000;
+          b.h = 60 + Math.random() * 55; // give new organic heights
+        }
+      }
+      // 2. Move Ground Grid Z coordinates
+      this.roadZ -= speed * dt;
+      if (this.roadZ < -50) {
+        this.roadZ %= 50;
+      }
+    }
+  }
+
+  render() {
+    if (this.environment === 'starfield') {
+      this.renderStarfield();
+    } else {
+      this.renderStreet();
+    }
+  }
+
+  renderStarfield() {
+    const width = this.canvas.width;
+    const height = this.canvas.height;
+    const ctx = this.ctx;
+    const cx = width / 2;
+    const cy = height / 2;
+
+    ctx.fillStyle = '#020306';
+    ctx.fillRect(0, 0, width, height);
+
+    if (this.beta > 0.6 && this.beamingActive) {
+      const grad = ctx.createRadialGradient(
+        cx, cy, 5, 
+        cx, cy, Math.max(width, height) * 0.35 * this.beta
+      );
+      const beamIntensity = Math.min(0.2, (this.beta - 0.6) * 0.5);
+      grad.addColorStop(0, `rgba(56, 189, 248, ${beamIntensity})`);
+      grad.addColorStop(0.5, `rgba(192, 132, 252, ${beamIntensity * 0.3})`);
+      grad.addColorStop(1, 'rgba(0,0,0,0)');
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, width, height);
+    }
+
+    for (let i = 0; i < this.stars.length; i++) {
+      let star = this.stars[i];
+      const proj = this.projectPoint(star.x, star.y, star.z);
+      if (!proj) continue;
+
+      const D = 1.0 / (this.gamma * (1.0 - this.beta * proj.cosTheta));
+      let wavelength = star.baseWavelength;
+      let brightnessMultiplier = 1.0;
+
+      if (this.dopplerActive) {
+        wavelength = star.baseWavelength / D;
+      }
+      if (this.beamingActive) {
+        brightnessMultiplier = Math.min(20.0, Math.pow(D, 3.5));
+      }
+
+      const colorStr = wavelengthToRGBA(wavelength, this.spectralActive, star.brightness * brightnessMultiplier);
+      if (colorStr === 'rgba(0, 0, 0, 0)') continue;
+
+      const size = Math.max(0.5, Math.min(6, star.size * Math.pow(brightnessMultiplier, 0.25)));
+
+      ctx.beginPath();
+      ctx.arc(proj.x, proj.y, size, 0, 2 * Math.PI);
+      ctx.fillStyle = colorStr;
+      
+      if (brightnessMultiplier > 2.0) {
+        ctx.shadowBlur = Math.min(15, brightnessMultiplier * 2);
+        ctx.shadowColor = colorStr;
+      } else {
+        ctx.shadowBlur = 0;
+      }
+      
+      ctx.fill();
+    }
+    
+    ctx.shadowBlur = 0;
+    this.drawCrosshairs();
+  }
+
+  renderStreet() {
+    const width = this.canvas.width;
+    const height = this.canvas.height;
+    const ctx = this.ctx;
+    const cx = width / 2;
+    const cy = height / 2;
+
+    // Dark cyberpunk background void
+    ctx.fillStyle = '#04050a';
+    ctx.fillRect(0, 0, width, height);
+
+    // --- 1. RENDER ROAD GRID LINES (WARPED BY ABERRATION) ---
+    // Ground edges at x = -40 and x = 40. Center lane divider at x = 0.
+    const drawRoadLine = (xVal, colorStr, lineWidth) => {
+      ctx.strokeStyle = colorStr;
+      ctx.lineWidth = lineWidth;
+      ctx.beginPath();
+      let active = false;
+      for (let z = -200; z <= 1000; z += 10) {
+        const pt = this.projectPoint(xVal, -35, z);
+        if (pt) {
+          if (!active) {
+            ctx.moveTo(pt.x, pt.y);
+            active = true;
+          } else {
+            ctx.lineTo(pt.x, pt.y);
+          }
+        } else {
+          active = false;
+        }
+      }
+      ctx.stroke();
+    };
+
+    // Draw main borders of the cyclist's highway
+    drawRoadLine(-40, 'rgba(56, 189, 248, 0.45)', 3); // left boundary (cyan glow)
+    drawRoadLine(40, 'rgba(56, 189, 248, 0.45)', 3);  // right boundary (cyan glow)
+    drawRoadLine(-40.5, 'rgba(255, 255, 255, 0.1)', 1); // anti-aliasing details
+    drawRoadLine(40.5, 'rgba(255, 255, 255, 0.1)', 1);
+
+    // Center dotted lines (relativistically squashed / contracted)
+    ctx.strokeStyle = 'rgba(255, 255, 255, 0.35)';
+    ctx.lineWidth = 1.5;
+    const dashLen = 22;
+    const gapLen = 22;
+    const period = dashLen + gapLen;
+    // Align starting phase to the moving road Z
+    const startPhase = this.roadZ - Math.floor(this.roadZ / period) * period - period;
+    
+    for (let zStart = -200 + startPhase; zStart <= 1000; zStart += period) {
+      ctx.beginPath();
+      let active = false;
+      for (let z = zStart; z < zStart + dashLen; z += 3) {
+        const pt = this.projectPoint(0, -35, z);
+        if (pt) {
+          if (!active) {
+            ctx.moveTo(pt.x, pt.y);
+            active = true;
+          } else {
+            ctx.lineTo(pt.x, pt.y);
+          }
+        } else {
+          active = false;
+        }
+      }
+      ctx.stroke();
+    }
+
+    // Transverse lines (speed ripples on street)
+    for (let zVal = this.roadZ - 200; zVal <= 1000; zVal += 50) {
+      ctx.strokeStyle = 'rgba(56, 189, 248, 0.08)';
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      let active = false;
+      for (let x = -40; x <= 40; x += 5) {
+        const pt = this.projectPoint(x, -35, zVal);
+        if (pt) {
+          if (!active) {
+            ctx.moveTo(pt.x, pt.y);
+            active = true;
+          } else {
+            ctx.lineTo(pt.x, pt.y);
+          }
+        } else {
+          active = false;
+        }
+      }
+      ctx.stroke();
+    }
+
+    // --- 2. GATHER AND SORT ALL BUILDING FACES (PAINTER'S ALGORITHM) ---
+    const allFaces = [];
+
+    for (let b of this.buildings) {
+      // Dimensions
+      const xc = b.x;
+      const y = b.y;
+      const z = b.z;
+      const w = b.w;
+      const h = b.h;
+      const d = b.d;
+
+      // 8 Vertices of the 3D building box
+      const vCoords = [
+        { x: xc - w/2, y: y,     z: z - d/2 }, // 0: bot-left-front
+        { x: xc + w/2, y: y,     z: z - d/2 }, // 1: bot-right-front
+        { x: xc + w/2, y: y + h, z: z - d/2 }, // 2: top-right-front
+        { x: xc - w/2, y: y + h, z: z - d/2 }, // 3: top-left-front
+        { x: xc - w/2, y: y,     z: z + d/2 }, // 4: bot-left-back
+        { x: xc + w/2, y: y,     z: z + d/2 }, // 5: bot-right-back
+        { x: xc + w/2, y: y + h, z: z + d/2 }, // 6: top-right-back
+        { x: xc - w/2, y: y + h, z: z + d/2 }  // 7: top-left-back
+      ];
+
+      // Project vertices
+      const p = vCoords.map(vc => this.projectPoint(vc.x, vc.y, vc.z));
+
+      // Define 5 faces (excluding bottom ground face)
+      const faceDefs = [
+        { name: 'front', idxs: [0, 1, 2, 3] },
+        { name: 'back',  idxs: [5, 4, 7, 6] },
+        { name: 'left',  idxs: [4, 0, 3, 7] },
+        { name: 'right', idxs: [1, 5, 6, 2] },
+        { name: 'top',   idxs: [3, 2, 6, 7] }
+      ];
+
+      for (let fd of faceDefs) {
+        const p0 = p[fd.idxs[0]];
+        const p1 = p[fd.idxs[1]];
+        const p2 = p[fd.idxs[2]];
+        const p3 = p[fd.idxs[3]];
+
+        // Only render face if all 4 vertices are visible in front of camera
+        if (p0 && p1 && p2 && p3) {
+          const avgZ = (p0.zCam + p1.zCam + p2.zCam + p3.zCam) / 4;
+          const avgCos = (p0.cosTheta + p1.cosTheta + p2.cosTheta + p3.cosTheta) / 4;
+
+          allFaces.push({
+            p0: p0, p1: p1, p2: p2, p3: p3,
+            w0: vCoords[fd.idxs[0]],
+            w1: vCoords[fd.idxs[1]],
+            w2: vCoords[fd.idxs[2]],
+            w3: vCoords[fd.idxs[3]],
+            avgZ: avgZ,
+            cosTheta: avgCos,
+            baseWavelength: b.baseWavelength,
+            name: fd.name,
+            side: b.side
+          });
+        }
+      }
+    }
+
+    // Sort faces by depth: furthest away drawn first (descending average Z)
+    allFaces.sort((fa, fb) => fb.avgZ - fa.avgZ);
+
+    // --- 3. DRAW SOLID RELATIVISTIC CYBER BUILDINGS ---
+    // Helper to trace a complete closed 3D loop with curved subdivision (aberration curves straight lines)
+    const drawCurvedFaceLoop = (w0, w1, w2, w3, numDivs = 8) => {
+      const edges = [
+        { A: w0, B: w1 },
+        { A: w1, B: w2 },
+        { A: w2, B: w3 },
+        { A: w3, B: w0 }
+      ];
+      
+      let isFirst = true;
+      for (let edge of edges) {
+        for (let s = 0; s <= numDivs; s++) {
+          if (s === 0 && !isFirst) continue; // skip duplicate vertex at segment joins
+          const f = s / numDivs;
+          const x = edge.A.x + f * (edge.B.x - edge.A.x);
+          const y = edge.A.y + f * (edge.B.y - edge.A.y);
+          const z = edge.A.z + f * (edge.B.z - edge.A.z);
+          const pt = this.projectPoint(x, y, z);
+          if (pt) {
+            if (isFirst) {
+              ctx.moveTo(pt.x, pt.y);
+              isFirst = false;
+            } else {
+              ctx.lineTo(pt.x, pt.y);
+            }
+          }
+        }
+      }
+    };
+
+    // Helper to trace an individual curved 3D grid line
+    const trace3DLine = (A, B, numDivs = 8) => {
+      let isFirst = true;
+      for (let s = 0; s <= numDivs; s++) {
+        const f = s / numDivs;
+        const x = A.x + f * (B.x - A.x);
+        const y = A.y + f * (B.y - A.y);
+        const z = A.z + f * (B.z - A.z);
+        const pt = this.projectPoint(x, y, z);
+        if (pt) {
+          if (isFirst) {
+            ctx.moveTo(pt.x, pt.y);
+            isFirst = false;
+          } else {
+            ctx.lineTo(pt.x, pt.y);
+          }
+        }
+      }
+    };
+
+    for (let face of allFaces) {
+      const { p0, p1, p2, p3, w0, w1, w2, w3, cosTheta, baseWavelength } = face;
+
+      // Doppler shift calculations for face
+      const D = 1.0 / (this.gamma * (1.0 - this.beta * cosTheta));
+      let wavelength = baseWavelength;
+      let beamingMult = 1.0;
+
+      if (this.dopplerActive) {
+        wavelength = baseWavelength / D;
+      }
+      if (this.beamingActive) {
+        beamingMult = Math.min(15.0, Math.pow(D, 2.5));
+      }
+
+      // Colors
+      const fillColor = wavelengthToRGBA(wavelength, this.spectralActive, 0.16 * beamingMult);
+      const gridColor = wavelengthToRGBA(wavelength, this.spectralActive, 0.45 * beamingMult);
+      const borderColor = wavelengthToRGBA(wavelength, this.spectralActive, 0.85 * beamingMult);
+
+      if (borderColor === 'rgba(0, 0, 0, 0)') continue; // faded completely out of bounds
+
+      // 1. Fill building wall polygon (curved path)
+      ctx.fillStyle = fillColor;
+      ctx.beginPath();
+      drawCurvedFaceLoop(w0, w1, w2, w3, 8);
+      ctx.closePath();
+      ctx.fill();
+
+      // 2. Draw interior holographic grid lines (curved highlights for aberration bending & Terrell rotation!)
+      ctx.strokeStyle = gridColor;
+      ctx.lineWidth = 1.0;
+      const divs = 4;
+
+      // Vertical wire lines (subdivided to curve harmoniously)
+      for (let d = 1; d < divs; d++) {
+        const f = d / divs;
+        const wBot = {
+          x: w0.x + f * (w1.x - w0.x),
+          y: w0.y + f * (w1.y - w0.y),
+          z: w0.z + f * (w1.z - w0.z)
+        };
+        const wTop = {
+          x: w3.x + f * (w2.x - w3.x),
+          y: w3.y + f * (w2.y - w3.y),
+          z: w3.z + f * (w2.z - w3.z)
+        };
+        ctx.beginPath();
+        trace3DLine(wBot, wTop, 6);
+        ctx.stroke();
+      }
+
+      // Horizontal wire lines (subdivided to curve harmoniously)
+      for (let d = 1; d < divs; d++) {
+        const f = d / divs;
+        const wLeft = {
+          x: w0.x + f * (w3.x - w0.x),
+          y: w0.y + f * (w3.y - w0.y),
+          z: w0.z + f * (w3.z - w0.z)
+        };
+        const wRight = {
+          x: w1.x + f * (w2.x - w1.x),
+          y: w1.y + f * (w2.y - w1.y),
+          z: w1.z + f * (w2.z - w1.z)
+        };
+        ctx.beginPath();
+        trace3DLine(wLeft, wRight, 6);
+        ctx.stroke();
+      }
+
+      // 3. Draw outer structural glowing borders (curved)
+      ctx.strokeStyle = borderColor;
+      ctx.lineWidth = 1.5;
+      
+      if (this.beamingActive && beamingMult > 1.8) {
+        ctx.shadowBlur = Math.min(12, beamingMult * 1.5);
+        ctx.shadowColor = borderColor;
+      }
+
+      ctx.beginPath();
+      drawCurvedFaceLoop(w0, w1, w2, w3, 8);
+      ctx.closePath();
+      ctx.stroke();
+      ctx.shadowBlur = 0; // reset
+    }
+
+    this.drawCrosshairs();
+  }
+
+  drawCrosshairs() {
+    const width = this.canvas.width;
+    const height = this.canvas.height;
+    const ctx = this.ctx;
+
+    ctx.strokeStyle = 'rgba(56, 189, 248, 0.15)';
+    ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    ctx.arc(width/2, height/2, 20, 0, Math.PI * 2);
+    ctx.stroke();
+    
+    ctx.beginPath();
+    ctx.moveTo(width/2 - 35, height/2); ctx.lineTo(width/2 - 25, height/2);
+    ctx.moveTo(width/2 + 25, height/2); ctx.lineTo(width/2 + 35, height/2);
+    ctx.moveTo(width/2, height/2 - 35); ctx.lineTo(width/2, height/2 - 25);
+    ctx.moveTo(width/2, height/2 + 25); ctx.lineTo(width/2, height/2 + 35);
+    ctx.stroke();
+  }
+}
+
+// --- 3. 📈 THE MINKOWSKI LAB (SPACETIME DIAGRAM) ---
+class MinkowskiSimulator {
+  constructor(canvasId) {
+    this.canvas = document.getElementById(canvasId);
+    this.ctx = this.canvas.getContext('2d');
+    
+    this.beta = 0.0;
+    this.gamma = 1.0;
+    
+    // Event markers to drag
+    this.events = [
+      { id: 'A', name: 'Event A', x: 2.0, t: 2.0, color: '#38bdf8' },
+      { id: 'B', name: 'Event B', x: -2.0, t: 2.0, color: '#c084fc' }
+    ];
+    this.selectedEvent = this.events[0];
+    this.draggedEvent = null;
+
+    // Graph bounds (scaled so -5 to 5 fits comfortably)
+    this.scale = 45; // pixels per unit
+    this.setupListeners();
+    this.resize();
+  }
+
+  setupListeners() {
+    window.addEventListener('resize', () => this.resize());
+
+    // Mouse press to select or drag events
+    this.canvas.addEventListener('mousedown', (e) => {
+      const coords = this.getCanvasCoords(e);
+      const clickedEvent = this.findEventNear(coords.x, coords.y);
+      if (clickedEvent) {
+        this.selectedEvent = clickedEvent;
+        this.draggedEvent = clickedEvent;
+        this.updateHUD();
+      }
+    });
+
+    this.canvas.addEventListener('mousemove', (e) => {
+      if (!this.draggedEvent) return;
+      const coords = this.getCanvasCoords(e);
+      // Snap to bounds [-4.5, 4.5]
+      this.draggedEvent.x = Math.max(-4.5, Math.min(4.5, coords.x));
+      this.draggedEvent.t = Math.max(-4.5, Math.min(4.5, coords.y));
+      this.updateHUD();
+    });
+
+    window.addEventListener('mouseup', () => {
+      this.draggedEvent = null;
+    });
+
+    // Touch support for dragging events
+    this.canvas.addEventListener('touchstart', (e) => {
+      if (e.touches.length === 1) {
+        const coords = this.getCanvasCoords(e.touches[0]);
+        const clickedEvent = this.findEventNear(coords.x, coords.y);
+        if (clickedEvent) {
+          this.selectedEvent = clickedEvent;
+          this.draggedEvent = clickedEvent;
+          this.updateHUD();
+          e.preventDefault();
+        }
+      }
+    });
+
+    this.canvas.addEventListener('touchmove', (e) => {
+      if (!this.draggedEvent || e.touches.length !== 1) return;
+      const coords = this.getCanvasCoords(e.touches[0]);
+      this.draggedEvent.x = Math.max(-4.5, Math.min(4.5, coords.x));
+      this.draggedEvent.t = Math.max(-4.5, Math.min(4.5, coords.y));
+      this.updateHUD();
+      e.preventDefault();
+    });
+
+    this.canvas.addEventListener('touchend', () => {
+      this.draggedEvent = null;
+    });
+  }
+
+  getCanvasCoords(e) {
+    const rect = this.canvas.getBoundingClientRect();
+    const pixelX = e.clientX - rect.left;
+    const pixelY = e.clientY - rect.top;
+    
+    // Map screen pixel to graph coordinates
+    const cx = this.canvas.width / 2;
+    const cy = this.canvas.height / 2;
+    
+    const graphX = (pixelX - cx) / this.scale;
+    const graphY = -(pixelY - cy) / this.scale; // Y axis goes upwards in physics diagram
+    
+    return { x: graphX, y: graphY };
+  }
+
+  findEventNear(graphX, graphY) {
+    const tolerance = 0.35; // units on grid
+    for (let ev of this.events) {
+      const dx = ev.x - graphX;
+      const dt = ev.t - graphY;
+      if (Math.sqrt(dx*dx + dt*dt) < tolerance) {
+        return ev;
+      }
+    }
+    return null;
+  }
+
+  resetEvents() {
+    this.events[0].x = 2.0;
+    this.events[0].t = 2.0;
+    this.events[1].x = -2.0;
+    this.events[1].t = 2.0;
+    this.selectedEvent = this.events[0];
+    this.updateHUD();
+  }
+
+  updateHUD() {
+    const ev = this.selectedEvent;
+    if (!ev) return;
+    
+    // Calculate Lorentz transformed coordinates
+    const beta = this.beta;
+    const xPrime = this.gamma * (ev.x - beta * ev.t);
+    const tPrime = this.gamma * (ev.t - beta * ev.x);
+
+    document.getElementById('minkowski-hud-event').textContent = ev.name;
+    document.getElementById('minkowski-hud-event').style.color = ev.color;
+    document.getElementById('minkowski-hud-rest').innerHTML = `x: ${ev.x.toFixed(2)}, t: ${ev.t.toFixed(2)}`;
+    document.getElementById('minkowski-hud-moving').innerHTML = `x': ${xPrime.toFixed(2)}, t': ${tPrime.toFixed(2)}`;
+  }
+
+  resize() {
+    const rect = this.canvas.parentElement.getBoundingClientRect();
+    this.canvas.width = rect.width;
+    this.canvas.height = rect.height;
+    // Adapt scale to fit window
+    this.scale = Math.min(this.canvas.width, this.canvas.height) / 10;
+    this.updateHUD();
+  }
+
+  update(beta) {
+    this.beta = beta;
+    this.gamma = 1.0 / Math.sqrt(1.0 - beta * beta);
+    this.updateHUD();
+  }
+
+  render() {
+    const width = this.canvas.width;
+    const height = this.canvas.height;
+    const ctx = this.ctx;
+    const cx = width / 2;
+    const cy = height / 2;
+    const scale = this.scale;
+
+    // Clear
+    ctx.fillStyle = '#08090f';
+    ctx.fillRect(0, 0, width, height);
+
+    // Helpers to draw in graph coordinates
+    const toScreen = (gx, gt) => ({
+      x: cx + gx * scale,
+      y: cy - gt * scale
+    });
+
+    // --- 1. DRAW LIGHT CONES (x = +/- ct) ---
+    ctx.strokeStyle = 'rgba(234, 179, 8, 0.25)'; // neon yellow
+    ctx.lineWidth = 1.5;
+    ctx.setLineDash([4, 4]);
+    ctx.beginPath();
+    ctx.moveTo(cx - 5 * scale, cy - 5 * scale);
+    ctx.lineTo(cx + 5 * scale, cy + 5 * scale);
+    ctx.moveTo(cx - 5 * scale, cy + 5 * scale);
+    ctx.lineTo(cx + 5 * scale, cy - 5 * scale);
+    ctx.stroke();
+    ctx.setLineDash([]);
+
+    // Draw Light Cone labels
+    ctx.fillStyle = 'rgba(234, 179, 8, 0.6)';
+    ctx.font = '9px Orbitron';
+    ctx.fillText('LIGHT CONE (x = ct)', cx + 3.2 * scale, cy - 3.4 * scale);
+    ctx.fillText('LIGHT CONE (x = -ct)', cx - 4.5 * scale, cy - 3.4 * scale);
+
+    // --- 2. DRAW REST COORDINATE AXES (x, t) ---
+    ctx.strokeStyle = 'rgba(255, 255, 255, 0.15)';
+    ctx.lineWidth = 1.0;
+    
+    // Rest Grid lines
+    ctx.strokeStyle = 'rgba(56, 189, 248, 0.04)';
+    for (let i = -5; i <= 5; i++) {
+      if (i === 0) continue;
+      // vertical grid (x = constant)
+      ctx.beginPath();
+      ctx.moveTo(cx + i * scale, 0);
+      ctx.lineTo(cx + i * scale, height);
+      ctx.stroke();
+      
+      // horizontal grid (t = constant)
+      ctx.beginPath();
+      ctx.moveTo(0, cy - i * scale);
+      ctx.lineTo(width, cy - i * scale);
+      ctx.stroke();
+    }
+
+    // Primary Axes (x, ct)
+    ctx.strokeStyle = 'rgba(56, 189, 248, 0.35)'; // Blue rest frame
+    ctx.lineWidth = 2.0;
+    
+    // Space axis (x)
+    ctx.beginPath();
+    ctx.moveTo(20, cy);
+    ctx.lineTo(width - 20, cy);
+    ctx.stroke();
+    
+    // Time axis (ct)
+    ctx.beginPath();
+    ctx.moveTo(cx, 20);
+    ctx.lineTo(cx, height - 20);
+    ctx.stroke();
+
+    // Labels
+    ctx.fillStyle = '#38bdf8';
+    ctx.font = '11px Orbitron';
+    ctx.fillText('SPACE (x)', width - 80, cy - 10);
+    ctx.fillText('TIME (ct)', cx + 10, 30);
+
+    // --- 3. DRAW LORENTZ-TRANSFORMED AXES (x', ct') ---
+    const beta = this.beta;
+    if (Math.abs(beta) > 0.01) {
+      ctx.strokeStyle = '#c084fc'; // Purple moving frame
+      ctx.lineWidth = 2.0;
+      
+      // The ct' axis (inclined at angle alpha where tan(alpha) = beta)
+      // Formula: x = beta * ct -> (gx, gt) = (beta * L, L)
+      const ctPrimeEnd1 = toScreen(5 * beta, 5);
+      const ctPrimeEnd2 = toScreen(-5 * beta, -5);
+      ctx.beginPath();
+      ctx.moveTo(ctPrimeEnd1.x, ctPrimeEnd1.y);
+      ctx.lineTo(ctPrimeEnd2.x, ctPrimeEnd2.y);
+      ctx.stroke();
+
+      // The x' axis (inclined at angle where tan(alpha) = beta relative to horizontal)
+      // Formula: ct = beta * x -> (gx, gt) = (L, beta * L)
+      const xPrimeEnd1 = toScreen(5, 5 * beta);
+      const xPrimeEnd2 = toScreen(-5, -5 * beta);
+      ctx.beginPath();
+      ctx.moveTo(xPrimeEnd1.x, xPrimeEnd1.y);
+      ctx.lineTo(xPrimeEnd2.x, xPrimeEnd2.y);
+      ctx.stroke();
+
+      // Labels for Moving Axes
+      ctx.fillStyle = '#c084fc';
+      ctx.fillText("SPACE (x')", xPrimeEnd1.x - 60, xPrimeEnd1.y - 12);
+      ctx.fillText("TIME (ct')", ctPrimeEnd1.x + 10, ctPrimeEnd1.y + 15);
+
+      // --- DRAW SKEWED GRID OF SIMULTANEITY (Moving Frame Grid) ---
+      ctx.strokeStyle = 'rgba(192, 132, 252, 0.08)';
+      ctx.lineWidth = 1.0;
+      
+      for (let k = -4; k <= 4; k++) {
+        if (k === 0) continue;
+        // Lines of constant x' (parallel to ct' axis)
+        // Passes through (x'=k, t'=0) which is (gamma*k, gamma*beta*k)
+        const startX = toScreen(this.gamma * (k + beta * -5), this.gamma * (-5 + beta * k));
+        const endX = toScreen(this.gamma * (k + beta * 5), this.gamma * (5 + beta * k));
+        ctx.beginPath();
+        ctx.moveTo(startX.x, startX.y);
+        ctx.lineTo(endX.x, endX.y);
+        ctx.stroke();
+
+        // Lines of constant t' (parallel to x' axis)
+        // Passes through (x'=0, t'=k) which is (gamma*beta*k, gamma*k)
+        const startT = toScreen(this.gamma * (-5 + beta * k), this.gamma * (k + beta * -5));
+        const endT = toScreen(this.gamma * (5 + beta * k), this.gamma * (k + beta * 5));
+        ctx.beginPath();
+        ctx.moveTo(startT.x, startT.y);
+        ctx.lineTo(endT.x, endT.y);
+        ctx.stroke();
+      }
+    }
+
+    // --- 4. DRAW DRAGGABLE EVENTS & PROJECTIONS ---
+    for (let ev of this.events) {
+      const scr = toScreen(ev.x, ev.t);
+      const isSelected = (ev === this.selectedEvent);
+
+      // Draw Projections to Rest Frame Axes
+      ctx.strokeStyle = 'rgba(56, 189, 248, 0.25)';
+      ctx.lineWidth = 1.0;
+      ctx.setLineDash([2, 3]);
+      
+      // Line to x axis (vertical projection)
+      ctx.beginPath();
+      ctx.moveTo(scr.x, scr.y);
+      ctx.lineTo(scr.x, cy);
+      ctx.stroke();
+
+      // Line to t axis (horizontal projection)
+      ctx.beginPath();
+      ctx.moveTo(scr.x, scr.y);
+      ctx.lineTo(cx, scr.y);
+      ctx.stroke();
+      ctx.setLineDash([]);
+
+      // Draw Projections to Moving Frame Axes (parallel to the skewed axes)
+      if (Math.abs(beta) > 0.01) {
+        ctx.strokeStyle = 'rgba(192, 132, 252, 0.4)';
+        ctx.setLineDash([2, 2]);
+
+        // Transform: calculate target points on the moving axes
+        // Projection onto ct' axis parallel to x' axis (constant t')
+        // Point is (gamma*beta*t', gamma*t') in rest, where t' = gamma*(t - beta*x)
+        const tPrimeVal = this.gamma * (ev.t - beta * ev.x);
+        const projT = toScreen(this.gamma * beta * tPrimeVal, this.gamma * tPrimeVal);
+        ctx.beginPath();
+        ctx.moveTo(scr.x, scr.y);
+        ctx.lineTo(projT.x, projT.y);
+        ctx.stroke();
+
+        // Projection onto x' axis parallel to ct' axis (constant x')
+        // Point is (gamma*x', gamma*beta*x') in rest, where x' = gamma*(x - beta*t)
+        const xPrimeVal = this.gamma * (ev.x - beta * ev.t);
+        const projX = toScreen(this.gamma * xPrimeVal, this.gamma * beta * xPrimeVal);
+        ctx.beginPath();
+        ctx.moveTo(scr.x, scr.y);
+        ctx.lineTo(projX.x, projX.y);
+        ctx.stroke();
+        ctx.setLineDash([]);
+      }
+
+      // Draw Event Dot
+      ctx.beginPath();
+      ctx.arc(scr.x, scr.y, isSelected ? 8 : 6, 0, Math.PI * 2);
+      ctx.fillStyle = ev.color;
+      
+      // Add glowing halo
+      ctx.shadowBlur = isSelected ? 12 : 5;
+      ctx.shadowColor = ev.color;
+      ctx.fill();
+      ctx.shadowBlur = 0;
+
+      // Draw outer indicator ring for selected
+      if (isSelected) {
+        ctx.strokeStyle = '#ffffff';
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        ctx.arc(scr.x, scr.y, 12, 0, Math.PI * 2);
+        ctx.stroke();
+      }
+
+      // Event Label
+      ctx.fillStyle = '#ffffff';
+      ctx.font = 'bold 11px Outfit';
+      ctx.fillText(ev.id, scr.x + 10, scr.y - 10);
+    }
+  }
+}
+
+// --- 4. ⏰ THE LIGHT CLOCK LAB (TIME DILATION) ---
+class LightClockSimulator {
+  constructor(stationaryCanvasId, movingCanvasId) {
+    this.canvasS = document.getElementById(stationaryCanvasId);
+    this.canvasM = document.getElementById(movingCanvasId);
+    
+    this.ctxS = this.canvasS.getContext('2d');
+    this.ctxM = this.canvasM.getContext('2d');
+    
+    this.beta = 0.0;
+    this.gamma = 1.0;
+    this.isPlaying = true;
+    
+    // Physics Clock dimensions (in canvas units)
+    this.clockWidth = 40;
+    this.clockHeight = 150; // Distance L between mirrors
+    
+    // Animation time
+    this.timeRest = 0.0;
+    this.timeMoving = 0.0;
+    
+    // Photons vertical bouncing state
+    this.bouncePeriod = 2.0; // 2 seconds to bounce up and back at beta=0
+    this.yRest = 0.0; // Rest photon vertical fraction (0.0=bottom, 1.0=top)
+    this.yMoving = 0.0;
+    
+    // Path histories to render trailing lines
+    this.pathRest = [];
+    this.pathMoving = [];
+    
+    this.setupListeners();
+    this.resize();
+  }
+
+  setupListeners() {
+    window.addEventListener('resize', () => this.resize());
+  }
+
+  resize() {
+    const rectS = this.canvasS.parentElement.getBoundingClientRect();
+    this.canvasS.width = rectS.width;
+    this.canvasS.height = rectS.height;
+    
+    const rectM = this.canvasM.parentElement.getBoundingClientRect();
+    this.canvasM.width = rectM.width;
+    this.canvasM.height = rectM.height;
+  }
+
+  update(dt, velocity) {
+    if (!this.isPlaying) return;
+
+    this.beta = velocity;
+    this.gamma = 1.0 / Math.sqrt(1.0 - this.beta * this.beta);
+
+    // 1. Observer Frame: ticks at normal rate
+    this.timeRest += dt;
+    
+    // 2. Moving Frame: ticks slower by gamma
+    // dt_moving = dt / gamma
+    const dtMoving = dt / this.gamma;
+    this.timeMoving += dtMoving;
+
+    // Convert time into bouncing wave position (sawtooth or triangle wave)
+    // One full period (bounce bottom -> top -> bottom) = 2.0 units
+    const getBounceY = (t) => {
+      const cycle = t % this.bouncePeriod;
+      if (cycle < this.bouncePeriod / 2) {
+        return cycle / (this.bouncePeriod / 2); // moving up: 0 -> 1
+      } else {
+        return 2.0 - cycle / (this.bouncePeriod / 2); // moving down: 1 -> 0
+      }
+    };
+
+    this.yRest = getBounceY(this.timeRest);
+    this.yMoving = getBounceY(this.timeMoving);
+
+    // Update readouts
+    document.getElementById('clock-stat-time-rest').textContent = this.timeRest.toFixed(2);
+    document.getElementById('clock-stat-time-moving').textContent = this.timeMoving.toFixed(2);
+    document.getElementById('clock-stat-dilation').textContent = `${this.gamma.toFixed(2)}x`;
+    document.getElementById('clock-gamma-calc').textContent = this.gamma.toFixed(4);
+
+    // Track path trails
+    // Rest clock trails (just moves straight vertical)
+    this.pathRest.push({
+      t: this.timeRest,
+      y: this.yRest
+    });
+    if (this.pathRest.length > 150) this.pathRest.shift();
+
+    // Moving clock trails
+    // Since the clock moves horizontally, we track its visual horizontal scrolling
+    this.pathMoving.push({
+      t: this.timeRest, // visual horizontal spacing is based on rest time elapsed
+      y: this.yMoving
+    });
+    if (this.pathMoving.length > 200) this.pathMoving.shift();
+  }
+
+  reset() {
+    this.timeRest = 0.0;
+    this.timeMoving = 0.0;
+    this.pathRest = [];
+    this.pathMoving = [];
+    
+    document.getElementById('clock-stat-time-rest').textContent = "0.00";
+    document.getElementById('clock-stat-time-moving').textContent = "0.00";
+    document.getElementById('clock-stat-dilation').textContent = "1.00x";
+  }
+
+  render() {
+    this.renderStationary();
+    this.renderMoving();
+  }
+
+  renderStationary() {
+    const canvas = this.canvasS;
+    const ctx = this.ctxS;
+    const w = canvas.width;
+    const h = canvas.height;
+    const cx = w / 2;
+    const cy = h / 2;
+    
+    // Clear
+    ctx.fillStyle = '#030408';
+    ctx.fillRect(0, 0, w, h);
+
+    // Draw grid
+    ctx.strokeStyle = 'rgba(255, 255, 255, 0.02)';
+    ctx.lineWidth = 1;
+    for (let x = 0; x < w; x += 30) {
+      ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, h); ctx.stroke();
+    }
+
+    // Mirrored plates dimensions
+    const topY = cy - this.clockHeight / 2;
+    const botY = cy + this.clockHeight / 2;
+
+    // Draw vertical path track
+    ctx.strokeStyle = 'rgba(56, 189, 248, 0.06)';
+    ctx.lineWidth = 15;
+    ctx.beginPath();
+    ctx.moveTo(cx, topY);
+    ctx.lineTo(cx, botY);
+    ctx.stroke();
+
+    // Draw Mirrored Plates (Metal glass bars)
+    const drawMirror = (x, y) => {
+      ctx.fillStyle = 'rgba(255, 255, 255, 0.08)';
+      ctx.strokeStyle = 'rgba(56, 189, 248, 0.4)';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.roundRect(x - this.clockWidth/2, y - 6, this.clockWidth, 12, 4);
+      ctx.fill();
+      ctx.stroke();
+      
+      // Mirror reflective gleam
+      ctx.strokeStyle = 'rgba(255, 255, 255, 0.3)';
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.moveTo(x - this.clockWidth/3, y - 2);
+      ctx.lineTo(x - this.clockWidth/4, y + 2);
+      ctx.stroke();
+    };
+
+    drawMirror(cx, topY);
+    drawMirror(cx, botY);
+
+    // Draw bouncing photon particle
+    const photonY = botY - this.yRest * this.clockHeight;
+    ctx.beginPath();
+    ctx.arc(cx, photonY, 6, 0, Math.PI * 2);
+    ctx.fillStyle = '#38bdf8';
+    ctx.shadowBlur = 10;
+    ctx.shadowColor = '#38bdf8';
+    ctx.fill();
+    ctx.shadowBlur = 0;
+
+    // Laser tick glow when hitting mirrors
+    if (this.yRest < 0.08 || this.yRest > 0.92) {
+      ctx.strokeStyle = 'rgba(56, 189, 248, 0.3)';
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.arc(cx, this.yRest < 0.08 ? botY : topY, 15, 0, Math.PI * 2);
+      ctx.stroke();
+    }
+  }
+
+  renderMoving() {
+    const canvas = this.canvasM;
+    const ctx = this.ctxM;
+    const w = canvas.width;
+    const h = canvas.height;
+    const cy = h / 2;
+    
+    // Clear
+    ctx.fillStyle = '#030408';
+    ctx.fillRect(0, 0, w, h);
+
+    // Grid scrolling background (based on timeRest to show movement)
+    const scrollSpeed = 60 * this.beta; // pixels per second
+    const scrollOffset = -(this.timeRest * scrollSpeed) % 40;
+
+    ctx.strokeStyle = 'rgba(255, 255, 255, 0.02)';
+    ctx.lineWidth = 1;
+    for (let x = scrollOffset; x < w; x += 40) {
+      ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, h); ctx.stroke();
+    }
+
+    const topY = cy - this.clockHeight / 2;
+    const botY = cy + this.clockHeight / 2;
+    const clockX = w / 2; // Moving clock stays centered horizontally in viewport, grid scrolls!
+
+    // Draw moving mirror plates (Centered)
+    const drawMirror = (x, y) => {
+      ctx.fillStyle = 'rgba(255, 255, 255, 0.08)';
+      ctx.strokeStyle = '#c084fc'; // Purple for moving frame
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      // Length contraction applies to width: contractedWidth = width / gamma
+      const contractedWidth = Math.max(12, this.clockWidth / this.gamma);
+      ctx.roundRect(x - contractedWidth/2, y - 6, contractedWidth, 12, 4);
+      ctx.fill();
+      ctx.stroke();
+    };
+
+    drawMirror(clockX, topY);
+    drawMirror(clockX, botY);
+
+    // Draw the zigzag trailing path
+    if (this.pathMoving.length > 1) {
+      ctx.strokeStyle = 'rgba(192, 132, 252, 0.35)'; // Purple path
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+
+      for (let i = 0; i < this.pathMoving.length; i++) {
+        const pt = this.pathMoving[i];
+        // Calculate screen X coordinate based on historical scroll position
+        const ptAge = this.timeRest - pt.t;
+        const screenX = clockX - ptAge * scrollSpeed;
+        const screenY = botY - pt.y * this.clockHeight;
+
+        if (screenX > 0 && screenX < w) {
+          if (i === 0) ctx.moveTo(screenX, screenY);
+          else ctx.lineTo(screenX, screenY);
+        }
+      }
+      ctx.stroke();
+    }
+
+    // Draw moving clock photon
+    const photonY = botY - this.yMoving * this.clockHeight;
+    ctx.beginPath();
+    ctx.arc(clockX, photonY, 6, 0, Math.PI * 2);
+    ctx.fillStyle = '#c084fc'; // Purple photon
+    ctx.shadowBlur = 10;
+    ctx.shadowColor = '#c084fc';
+    ctx.fill();
+    ctx.shadowBlur = 0;
+
+    // Laser hit animation
+    if (this.yMoving < 0.08 || this.yMoving > 0.92) {
+      ctx.strokeStyle = 'rgba(192, 132, 252, 0.3)';
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.arc(clockX, this.yMoving < 0.08 ? botY : topY, 15, 0, Math.PI * 2);
+      ctx.stroke();
+    }
+  }
+}
+
+// --- 5. 🎛️ CORE APPLICATION NAVIGATION & CONTROLLER ---
+document.addEventListener('DOMContentLoaded', () => {
+  // Initialize Simulators
+  const warpSim = new StarfieldSimulator('warpCanvas');
+  const minkowskiSim = new MinkowskiSimulator('minkowskiCanvas');
+  const clockSim = new LightClockSimulator('clockStationaryCanvas', 'clockMovingCanvas');
+
+  let activeTab = 'warp-drive';
+  let prevTime = performance.now();
+
+  // Tab switching handler
+  const tabs = document.querySelectorAll('.nav-tabs .tab-btn');
+  tabs.forEach(tab => {
+    tab.addEventListener('click', () => {
+      // Toggle nav buttons
+      tabs.forEach(t => {
+        t.classList.remove('active');
+        t.setAttribute('aria-selected', 'false');
+      });
+      tab.classList.add('active');
+      tab.setAttribute('aria-selected', 'true');
+
+      // Toggle tab layouts
+      const tabId = tab.getAttribute('data-tab');
+      document.querySelectorAll('.tab-content').forEach(content => {
+        content.classList.remove('active');
+      });
+      document.getElementById(tabId).classList.add('active');
+
+      activeTab = tabId;
+      
+      // Force simulator resizes on load to prevent rendering squish
+      setTimeout(() => {
+        warpSim.resize();
+        minkowskiSim.resize();
+        clockSim.resize();
+      }, 50);
+    });
+  });
+
+  // --- WARP ENGINE EVENT CONTROLS ---
+  const velocitySlider = document.getElementById('velocity-slider');
+  const velocityVal = document.getElementById('velocity-val');
+  const hudBeta = document.getElementById('hud-beta');
+  const hudGamma = document.getElementById('hud-gamma');
+  const hudDoppler = document.getElementById('hud-doppler');
+
+  const toggleAberration = document.getElementById('toggle-aberration');
+  const toggleDoppler = document.getElementById('toggle-doppler');
+  const toggleBeaming = document.getElementById('toggle-beaming');
+  const toggleSpectral = document.getElementById('toggle-spectral');
+  const starCountSlider = document.getElementById('star-count-slider');
+  const starCountVal = document.getElementById('star-count-val');
+
+  // Sync controls to state
+  velocitySlider.addEventListener('input', (e) => {
+    const beta = parseFloat(e.target.value);
+    velocityVal.textContent = beta.toFixed(3);
+    hudBeta.textContent = `${(beta * 100).toFixed(1)}% c`;
+    
+    const gamma = 1.0 / Math.sqrt(1.0 - beta * beta);
+    hudGamma.textContent = gamma.toFixed(3);
+    
+    // Doppler range ahead vs behind
+    const dAhead = 1.0 / (gamma * (1.0 - beta));
+    const dBehind = 1.0 / (gamma * (1.0 + beta));
+    hudDoppler.textContent = `${dAhead.toFixed(2)}x / ${dBehind.toFixed(2)}x`;
+  });
+
+  toggleAberration.addEventListener('change', (e) => {
+    warpSim.aberrationActive = e.target.checked;
+  });
+  toggleDoppler.addEventListener('change', (e) => {
+    warpSim.dopplerActive = e.target.checked;
+  });
+  toggleBeaming.addEventListener('change', (e) => {
+    warpSim.beamingActive = e.target.checked;
+  });
+  toggleSpectral.addEventListener('change', (e) => {
+    warpSim.spectralActive = e.target.checked;
+  });
+  starCountSlider.addEventListener('input', (e) => {
+    const count = parseInt(e.target.value);
+    starCountVal.textContent = count;
+    warpSim.setStarCount(count);
+  });
+
+  // --- WARP ENVIRONMENT TOGGLING & TEXT COPIES ---
+  const warpEnvSelect = document.getElementById('warp-env-select');
+  const starDensityGroup = document.getElementById('star-density-group');
+  const warpInfoTitle1 = document.getElementById('warp-info-title-1');
+  const warpInfoDesc1 = document.getElementById('warp-info-desc-1');
+  const warpInfoTitle2 = document.getElementById('warp-info-title-2');
+  const warpInfoDesc2 = document.getElementById('warp-info-desc-2');
+  const warpPlayBtn = document.getElementById('warp-play-btn');
+
+  if (warpPlayBtn) {
+    warpPlayBtn.addEventListener('click', () => {
+      warpSim.isPlaying = !warpSim.isPlaying;
+      warpPlayBtn.textContent = warpSim.isPlaying ? '⏸ Pause Flight' : '▶ Play Flight';
+      if (warpSim.isPlaying) {
+        warpPlayBtn.classList.add('active');
+      } else {
+        warpPlayBtn.classList.remove('active');
+      }
+    });
+  }
+
+  warpEnvSelect.addEventListener('change', (e) => {
+    const env = e.target.value;
+    warpSim.environment = env;
+    
+    if (env === 'street') {
+      warpSim.initStreet();
+      if (starDensityGroup) starDensityGroup.style.display = 'none';
+      
+      if (warpInfoTitle1) warpInfoTitle1.textContent = '🌆 Relativistic Street Flight';
+      if (warpInfoDesc1) warpInfoDesc1.textContent = 'Driving a bicycle at relativistic speed down a street bends the straight road edges into a curved, bowl-like valley due to Relativistic Aberration. The building walls Ahead are blueshifted into neon violet, while the buildings you pass Redshift and dim behind you.';
+      
+      if (warpInfoTitle2) warpInfoTitle2.textContent = '📦 Terrell-Penrose Rotation';
+      if (warpInfoDesc2) warpInfoDesc2.textContent = 'Because light from the rear edges of buildings takes longer to reach your eyes than light from the front, the buildings appear rotated and bent rather than simply contracted. You literally "see around the corners" of the buildings as you speed past!';
+    } else {
+      if (starDensityGroup) starDensityGroup.style.display = 'block';
+      
+      if (warpInfoTitle1) warpInfoTitle1.textContent = "What you're observing:";
+      if (warpInfoDesc1) warpInfoDesc1.textContent = 'As you approach the speed of light ($v \\to c$), the visual world warps dramatically. Light aberration clusters all stars into a blinding "searchlight" straight ahead. Meanwhile, the Relativistic Doppler Effect shifts the wavelengths of incoming light, changing their colors and eventually shifting them completely out of the visible spectrum.';
+      
+      if (warpInfoTitle2) warpInfoTitle2.textContent = 'The Terrell Rotation Paradox';
+      if (warpInfoDesc2) warpInfoDesc2.textContent = 'When you photograph a moving object near $c$, you don\'t see it flattened. Instead, because light from the rear takes longer to reach your camera, the object appears rotated (Terrell-Penrose Rotation). In our flight simulator, stars at the sides appear pushed in front of you.';
+    }
+  });
+
+
+  // --- MINKOWSKI EVENT CONTROLS ---
+  const minkowskiSlider = document.getElementById('minkowski-velocity-slider');
+  const minkowskiVal = document.getElementById('minkowski-velocity-val');
+  const resetEventsBtn = document.getElementById('reset-events-btn');
+
+  minkowskiSlider.addEventListener('input', (e) => {
+    const beta = parseFloat(e.target.value);
+    minkowskiVal.textContent = `${beta >= 0 ? '+' : ''}${beta.toFixed(2)}c`;
+    minkowskiSim.update(beta);
+  });
+
+  resetEventsBtn.addEventListener('click', () => {
+    minkowskiSim.resetEvents();
+  });
+
+
+  // --- LIGHT CLOCK EVENT CONTROLS ---
+  const clockSlider = document.getElementById('clock-velocity-slider');
+  const clockVal = document.getElementById('clock-velocity-val');
+  const clockPlayBtn = document.getElementById('clock-play-btn');
+  const clockResetBtn = document.getElementById('clock-reset-btn');
+
+  clockSlider.addEventListener('input', (e) => {
+    const beta = parseFloat(e.target.value);
+    clockVal.textContent = beta.toFixed(2);
+  });
+
+  clockPlayBtn.addEventListener('click', () => {
+    clockSim.isPlaying = !clockSim.isPlaying;
+    clockPlayBtn.textContent = clockSim.isPlaying ? '⏸ Pause Clock' : '▶ Play Clock';
+    if (clockSim.isPlaying) {
+      clockPlayBtn.classList.add('active');
+    } else {
+      clockPlayBtn.classList.remove('active');
+    }
+  });
+
+  clockResetBtn.addEventListener('click', () => {
+    clockSim.reset();
+  });
+
+  // --- CORE GAME LOOP ---
+  function loop(now) {
+    const dt = (now - prevTime) / 1000.0;
+    prevTime = now;
+
+    // Cap frame time to prevent massive jumps during background tab sleep
+    const cappedDt = Math.min(0.05, dt);
+
+    if (activeTab === 'warp-drive') {
+      const v = parseFloat(velocitySlider.value);
+      warpSim.update(cappedDt, v);
+      warpSim.render();
+    } else if (activeTab === 'minkowski-lab') {
+      minkowskiSim.render();
+    } else if (activeTab === 'light-clock') {
+      const v = parseFloat(clockSlider.value);
+      clockSim.update(cappedDt, v);
+      clockSim.render();
+    }
+
+    requestAnimationFrame(loop);
+  }
+
+  // Set initial HUD
+  velocitySlider.dispatchEvent(new Event('input'));
+  minkowskiSlider.dispatchEvent(new Event('input'));
+  clockSlider.dispatchEvent(new Event('input'));
+
+  // Start loop
+  requestAnimationFrame(loop);
+});
+
+</script>
+</body>
+</html>
+
